@@ -1,2 +1,28 @@
 ---
 # tasks file for roles/win_clock
+
+# If time is skewed things break, probably should put this into 
+# common area (like ../lib/) and reuse it vs putting it into each
+# role. Maybe a meta/dependancy? 
+#
+- name: set timezone
+  win_timezone:
+    timezone: "{{ timezone }}"
+  tags: win_clock
+  
+- name: auto start time services
+  win_service:
+    name: "{{ item }}"
+    start_mode: 'auto'
+    state: 'started'
+  with_items:
+    - "W32Time"
+  tags: win_clock
+
+- name: force resync of time
+  raw: 'W32tm /resync /force'
+  register: w32tm
+  failed_when: w32tm.rc != 0
+  changed_when: False
+  tags: win_clock
+  
