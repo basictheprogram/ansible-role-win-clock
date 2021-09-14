@@ -19,6 +19,17 @@
     - "W32Time"
   tags: win_clock
 
+# CMOS clock change
+# https://serverfault.com/questions/451204/how-to-change-time-source-from-local-cmos-clock-to-dc
+#
+- name: manually set ntp peer list
+  raw: 'w32tm /config /manualpeerlist:us.pool.ntp.org /syncfromflags:manual /reliable:yes /update'
+  register: manual
+  failed_when: manual.rc != 0
+  changed_when: False
+  when: "'windows_servers_authentication' in group_names"
+  tags: win_clock
+
 - name: force resync of time
   raw: 'W32tm /resync /force'
   register: w32tm
