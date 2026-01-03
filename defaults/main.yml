@@ -1,2 +1,3 @@
 ---
-# defaults file for roles/win_clock
+ntp_peers:
+  - us.pool.ntp.org

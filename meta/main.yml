@@ -1,14 +1,19 @@
 ---
-  dependencies: []
+dependencies: []
 
-  galaxy_info:
-    author: Bob Tanner
-    role_name: win_clock
-    description: Setup time services
-    company: Real Time Enterprises, Inc.
-    license: license (BSD, MIT)
-    min_ansible_version: 2.9
-    platforms:
-      - name: Windows
-    galaxy_tags:
-      - windows
+galaxy_info:
+  namespace: realtime
+  role_name: win_clock
+  author: "Bob Tanner"
+  description: Setup time services
+  company: "Real Time Enterprises, Inc."
+  license: "MIT"
+  min_ansible_version: "2.12"
+  platforms:
+    - name: Windows
+      versions:
+        - all
+  galaxy_tags:
+    - windows
+    - time
+    - clock

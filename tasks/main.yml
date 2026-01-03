@@ -1,38 +1,23 @@
 ---
-# tasks file for roles/win_clock
-
-# If time is skewed things break, probably should put this into
-# common area (like ../lib/) and reuse it vs putting it into each
-# role. Maybe a meta/dependancy?
-#
-- name: set timezone
-  win_timezone:
+- name: Set Windows timezone
+  ansible.windows.win_timezone:
     timezone: "{{ timezone }}"
   tags: win_clock
 
-- name: auto start time services
-  win_service:
-    name: "{{ item }}"
-    start_mode: 'auto'
-    state: 'started'
-  with_items:
-    - "W32Time"
+- name: Ensure Windows Time service is enabled and running
+  ansible.windows.win_service:
+    name: W32Time
+    start_mode: auto
+    state: started
   tags: win_clock
 
-# CMOS clock change
-# https://serverfault.com/questions/451204/how-to-change-time-source-from-local-cmos-clock-to-dc
-#
-- name: manually set ntp peer list
-  raw: 'w32tm /config /manualpeerlist:us.pool.ntp.org /syncfromflags:manual /reliable:yes /update'
-  register: manual
-  failed_when: manual.rc != 0
-  changed_when: False
+- name: Configure Windows Time NTP peers
+  ansible.windows.win_command: >
+    w32tm /config
+    /manualpeerlist:{{ ntp_peers | join(',') }}
+    /syncfromflags:manual
+    /reliable:yes
+    /update
+  notify: Resync Windows Time
   when: "'windows_servers_authentication' in group_names"
-  tags: win_clock
-
-- name: force resync of time
-  raw: 'W32tm /resync /force'
-  register: w32tm
-  failed_when: w32tm.rc != 0
-  changed_when: False
   tags: win_clock
