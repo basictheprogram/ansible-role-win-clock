@@ -19,5 +19,4 @@
     /reliable:yes
     /update
   notify: Resync Windows Time
-  when: "'windows_servers_authentication' in group_names"
   tags: win_clock
