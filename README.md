@@ -1,38 +1,159 @@
-Role Name
-=========
+# realtime.win_clock
 
-A brief description of the role goes here.
+An Ansible role to configure Windows time synchronization settings, including
+timezone configuration, Windows Time service management, and NTP peer setup.
 
-Requirements
-------------
+This role ensures Windows systems maintain accurate time by configuring the
+W32Time service with reliable NTP sources.
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+---
 
-Role Variables
---------------
+## Requirements
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+### Control Node
+- Ansible >= 2.12
+- ansible.windows collection
 
-Dependencies
-------------
+### Managed Nodes
+- Windows 10 or later
+- Windows Server 2016 or later
+- Administrator privileges required for time service configuration
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+---
 
-Example Playbook
-----------------
+## Role Variables
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+### Defaults (from defaults/main.yml)
 
-    - hosts: servers
+    ntp_peers:
+      - us.pool.ntp.org
+
+### Variable Reference
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| timezone | None (required) | Windows timezone string (e.g., "Central Standard Time", "Eastern Standard Time") |
+| ntp_peers | ["us.pool.ntp.org"] | List of NTP server addresses to configure as time sources |
+
+### Common Timezone Values
+
+- `Central Standard Time` - US Central Time
+- `Eastern Standard Time` - US Eastern Time
+- `Pacific Standard Time` - US Pacific Time
+- `Mountain Standard Time` - US Mountain Time
+- `UTC` - Coordinated Universal Time
+
+For a complete list of Windows timezone strings, run on Windows:
+```powershell
+Get-TimeZone -ListAvailable
+```
+
+---
+
+## Dependencies
+
+None.
+
+---
+
+## Platform Support
+
+| Platform | Supported |
+|----------|-----------|
+| Windows 10 | Yes |
+| Windows 11 | Yes |
+| Windows Server 2016+ | Yes |
+
+---
+
+## Example Playbook
+
+### Basic Usage
+
+    - hosts: windows
+      gather_facts: true
       roles:
-         - { role: username.rolename, x: 42 }
+        - role: realtime.win_clock
+          vars:
+            timezone: "Central Standard Time"
 
-License
--------
+### Custom NTP Servers
 
-BSD
+    - hosts: windows_servers
+      gather_facts: true
+      roles:
+        - role: realtime.win_clock
+          vars:
+            timezone: "Eastern Standard Time"
+            ntp_peers:
+              - time.nist.gov
+              - time.google.com
+              - time.cloudflare.com
 
-Author Information
-------------------
+### Multiple Time Sources
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+    - hosts: all_windows
+      gather_facts: true
+      roles:
+        - role: realtime.win_clock
+          vars:
+            timezone: "UTC"
+            ntp_peers:
+              - 0.pool.ntp.org
+              - 1.pool.ntp.org
+              - 2.pool.ntp.org
+              - 3.pool.ntp.org
+
+---
+
+## What This Role Does
+
+1. **Sets Windows Timezone** - Configures the system timezone using `win_timezone`
+2. **Enables Windows Time Service** - Ensures W32Time service is running and set to auto-start
+3. **Configures NTP Peers** - Sets up manual NTP peer list for time synchronization
+4. **Forces Time Resync** - Triggers immediate time synchronization after configuration changes
+
+---
+
+## Handlers
+
+The role includes a handler to force time resynchronization:
+
+- **Resync Windows Time** - Executes `w32tm /resync /force` when NTP configuration changes
+
+---
+
+## Tags
+
+All tasks are tagged with `win_clock` for selective execution:
+
+```bash
+# Run only time configuration tasks
+ansible-playbook site.yml --tags win_clock
+
+# Skip time configuration
+ansible-playbook site.yml --skip-tags win_clock
+```
+
+---
+
+## Notes
+
+- The `timezone` variable is **required** and must be a valid Windows timezone string
+- NTP configuration requires administrator privileges
+- Changes to NTP peers will trigger an immediate time resynchronization
+- The W32Time service must be running for time synchronization to work
+- Multiple NTP peers provide redundancy for time sources
+
+---
+
+## License
+
+MIT
+
+---
+
+## Author Information
+
+[Bob Tanner](https://github.com/basictheprogram),
+[Real Time Enterprises, Inc.](http://www.real-time.com)
