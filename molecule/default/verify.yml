@@ -1,9 +1,32 @@
 ---
-# This is an example playbook to execute Ansible tests.
-
-- name: Verify
-  hosts: all
+- name: Verify Windows clock configuration
+  hosts: windows
+  gather_facts: false
   tasks:
-    - name: Example assertion
+    - name: Ensure Windows Time service is running
+      ansible.windows.win_service:
+        name: W32Time
+      register: w32time
+
+    - name: Assert W32Time running
       ansible.builtin.assert:
-        that: true
+        that:
+          - w32time.state == 'running'
+
+    - name: Query time source
+      ansible.windows.win_command: w32tm /query /source
+      register: time_source
+
+    - name: Assert time source is not Local CMOS Clock
+      ansible.builtin.assert:
+        that:
+          - "'Local CMOS Clock' not in time_source.stdout"
+
+    - name: Query time zone
+      ansible.windows.win_command: tzutil /g
+      register: tz
+
+    - name: Assert timezone
+      ansible.builtin.assert:
+        that:
+          - tz.stdout == 'UTC'

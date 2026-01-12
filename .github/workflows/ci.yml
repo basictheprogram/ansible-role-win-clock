@@ -1,0 +1,26 @@
+---
+name: Test realtime.win_clock
+
+"on":
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install Ansible + Molecule
+        run: |
+          pip install ansible molecule
+
+      - name: Run Molecule
+        run: |
+          molecule test

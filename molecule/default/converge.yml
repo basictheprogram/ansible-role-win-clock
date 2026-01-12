@@ -1,14 +1,6 @@
 ---
-- name: Molecule Converge
+- name: Converge realtime.win_clock
   hosts: windows
   gather_facts: false
-
-  vars:
-    ansible_user: vagrant
-    ansible_password: vagrant
-    ansible_port: 5986
-    ansible_connection: psrp
-    ansible_psrp_auth: ntlm
-
   roles:
     - role: realtime.win_clock
